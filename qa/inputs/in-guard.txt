@@ -1,0 +1,12 @@
+6000 press 4
+8000 shot 01-tape
+9000 press 34
+13000 press 35
+14000 shot 02-played
+15000 down 38
+15100 press 4
+15300 up 38
+16500 shot 03-list
+17000 press 2
+18000 press 4
+20000 shot 04-end

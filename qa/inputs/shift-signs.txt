@@ -1,0 +1,16 @@
+6000 press 4
+6700 down 38
+6800 press 4
+7000 up 38
+7600 shot c00-list
+8000 press 6
+10000 down 38
+10100 press 13
+10300 press 14
+10500 press 15
+10700 press 22
+10900 press 32
+11100 up 38
+11500 shot c01-typed
+11800 press 6
+12800 shot c02-ok

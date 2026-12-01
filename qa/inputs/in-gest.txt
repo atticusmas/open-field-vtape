@@ -1,0 +1,138 @@
+6000 press 4
+6700 down 38
+6800 press 4
+7000 up 38
+7900 shot a00-list-stock
+8400 press 8
+11800 shot a01-new1
+12400 press 4
+12800 press 6
+13300 down 33
+13600 down 40
+16600 up 40
+16800 up 33
+17100 press 35
+18000 shot a02-take1
+18700 down 38
+18800 press 4
+19000 up 38
+19700 press 8
+23100 shot a03-new2
+23700 press 4
+24100 press 7
+24600 down 33
+24900 down 43
+27400 up 43
+27600 up 33
+27900 press 35
+28800 shot a04-take2
+29500 down 38
+29600 press 4
+29800 up 38
+30700 shot b00-list
+31050 turn 1 8
+31400 turn 1 8
+31750 turn 1 8
+32100 turn 1 8
+33000 shot b01-on-first-new
+33500 press 7
+36400 shot b02-loaded-first-new
+36900 press 34
+39400 press 35
+40300 shot b03-played
+41000 down 38
+41100 press 4
+41300 up 38
+41650 turn 1 -8
+42000 turn 1 -8
+42350 turn 1 -8
+43250 shot c00-on-tape3
+43750 press 7
+46650 shot c01-tape3
+47350 down 38
+47450 press 4
+47650 up 38
+48000 turn 1 8
+48350 turn 1 8
+48700 turn 1 8
+49050 turn 1 8
+49400 turn 1 8
+49750 turn 1 8
+50100 turn 1 8
+51000 shot c02-on-second-new
+51500 press 7
+54400 shot c03-second-new-from-tape3
+55100 down 38
+55200 press 4
+55400 up 38
+55750 turn 1 8
+56100 turn 1 8
+56450 turn 1 8
+56800 turn 1 8
+57300 press 6
+58200 shot d01-name-library-row
+58700 press 40
+59100 press 41
+60000 shot d02-typed
+60600 press 6
+61500 shot d03-named-library-row
+61850 turn 1 -8
+62200 turn 1 -8
+62550 turn 1 -8
+62900 turn 1 -8
+63400 press 6
+63900 press 43
+64500 press 6
+65400 shot d04-named-slot-row
+65750 turn 1 8
+66100 turn 1 8
+66450 turn 1 8
+67350 shot g00-on-unit-tape-row
+67750 down 38
+67900 press 8
+68100 up 38
+70500 shot g01-copy-does-nothing
+70850 turn 1 8
+71200 turn 1 8
+71700 press 7
+73800 shot g02-load-on-free-row
+74500 down 38
+74600 press 4
+74800 up 38
+75150 turn 1 8
+75500 turn 1 8
+75850 turn 1 8
+76200 turn 1 8
+77100 shot e00-on-library-row
+77600 press 9
+78500 shot e01-delete-ask
+78650 down 6
+78800 down 7
+78950 down 8
+79100 down 9
+79250 up 6
+79400 up 7
+79550 up 8
+79700 up 9
+82100 shot e02-deleted
+82600 press 4
+83300 down 38
+83400 press 4
+83600 up 38
+84500 shot f00-on-slot-row
+85000 press 9
+85900 shot f01-delete-ask
+86050 down 6
+86200 down 7
+86350 down 8
+86500 down 9
+86650 up 6
+86800 up 7
+86950 up 8
+87100 up 9
+90500 shot f02-slot-own-tape-back
+91200 press 4
+92100 shot f03-tape
+92600 press 34
+95100 press 35
+96000 shot z-end

@@ -1,0 +1,76 @@
+{
+  "about": "vtape 3: virtual tapes in TE's own tape list, every tape on a row of its own that does not move. One tape slot is given a library of up to 16 more tapes whose audio is a file each (user/pf/vtape/tNN.raw). The firmware's reads and writes of that slot's partition are answered from the file, so a take is saved as it is recorded and a switch is TE's own eject and load around three small files. TE's tape list (shift + tape) shows the library's tapes as rows under its eight: LOAD, NEW (when all eight slots are used), NAME and DELETE work on them. Thirteen places of the firmware (profile.json). While TE's name entry is open, the keybed types: the 24 keys a to x in pitch order; with shift the white keys 1 to 0 and the first five black keys y z # - and a space; DELETE after the name's end goes back one letter; a map of the keys covers the reels meanwhile.",
+  "name": "vtape",
+  "version": 3,
+  "interface": 1,
+  "build": "vtape",
+  "sources": [
+    "vtape/vtape.cpp",
+    "vtape/vtape_hooks.s",
+    "vtape/vtape_table.s",
+    "vtape/vtape_card.s",
+    "vtape/vtape_pictures.s"
+  ],
+  "works_with": [],
+  "serves": [],
+  "exports": [],
+  "pictures": [
+    {
+      "name": "vtape-popup.svg",
+      "file": "vtape/vtape-popup.svg.make"
+    },
+    {
+      "name": "tapebrowser.svg",
+      "file": "vtape/tapebrowser.svg.make"
+    }
+  ],
+  "card": {
+    "level": 6,
+    "frame": "vtape_frame",
+    "pick": null,
+    "pictures": true,
+    "input": null,
+    "folders": [
+      {
+        "name": "vtape",
+        "place": "vtape",
+        "shown": false
+      }
+    ],
+    "asks": [
+      {
+        "kind": "memory",
+        "name": "vtape",
+        "bytes": 73728,
+        "align": 32
+      },
+      {
+        "kind": "options",
+        "name": "vtape",
+        "changed": null,
+        "options": [
+          {
+            "name": "keep free",
+            "choices": [
+              "1 GB",
+              "500 MB",
+              "100 MB"
+            ],
+            "first": 0
+          }
+        ]
+      },
+      {
+        "kind": "places",
+        "name": "vtape",
+        "names": [
+          "tapebrowser.svg"
+        ]
+      }
+    ]
+  },
+  "marks": [],
+  "named": true,
+  "sum": true,
+  "path": null
+}

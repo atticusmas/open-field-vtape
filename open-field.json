@@ -1,0 +1,8 @@
+{
+ "about": "What of open-field vtape is built with, and nothing else of it: its tools, its linker scripts and the base's card header, at this commit of open-field's main. build.py takes them from a checkout's history. vtape's own profile of OS 1.7.3 is vtape/profile.json.",
+ "repository": "https://github.com/LaP0573/open-field",
+ "commit": "7462c91db7df3d74d52cc4df7733c20ca2590f05",
+ "headers": [
+  "module/build_r6e_card.h"
+ ]
+}

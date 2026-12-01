@@ -1,0 +1,204 @@
+{
+ "schema": 2,
+ "id": "op1f-1.7.3-vtape",
+ "device": "OP-1 Field",
+ "firmware_version": "1.7.3+0",
+ "cpu": "bf703",
+ "about": [
+  "The thirteen places where the pack `vtape` changes OS 1.7.3+0 of the OP-1 Field. No byte of the firmware is in this file.",
+  "What stands at each is said in its entry, in our own words. Each sum is the CRC-32 of the firmware's bytes at the place, worked out with open-field's tools/place_sum.py on OS 1.7.3+0's own file (the SHA-256 in stock_sha256): the loader leaves vtape out when a place is not what its sum says."
+ ],
+ "stock_sha256": "d134eb1ac7ad88e8370d988329cd5d7419f016005b1d269034f9cf7166fad0ec",
+ "stock_bytes": 2079016,
+ "module_base": "0x8d2e4234",
+ "reserved_bytes": 2097152,
+ "patches": [
+  {
+   "address": "0x8c0b2db0",
+   "length": 8,
+   "sum": "0xb1347483",
+   "group": "vtape",
+   "name": "In the main loop (0x8c0b2d10), the 8-byte call of 0x8d502310 made on every pass right after the calls of TE's tape service and edit dispatcher; the callee takes no argument and nothing after the call reads what it answers."
+  },
+  {
+   "address": "0x8d500688",
+   "length": 8,
+   "sum": "0x478635ee",
+   "group": "vtape",
+   "name": "The entry of the partition read: (handle, byte offset, bytes, the buffer on the stack). Every read of a raw partition of the card goes through it: the tapes' audio, the paddings, the clipboard, the album, the disk mode's image."
+  },
+  {
+   "address": "0x8d500b88",
+   "length": 8,
+   "sum": "0xc7543def",
+   "group": "vtape",
+   "name": "The entry of the partition write: the same arguments. Every write of a raw partition goes through it."
+  },
+  {
+   "address": "0x8c0b459c",
+   "length": 8,
+   "sum": "0xd0567d95",
+   "group": "vtape",
+   "name": "In the start, the 8-byte call that opens the tape store for the tape the tape list calls current (the tape's number in R0), right after the call that asks which tape that is and before the tape's map and document are read."
+  },
+  {
+   "address": "0x8c0d6c84",
+   "length": 8,
+   "sum": "0x39b66570",
+   "group": "vtape",
+   "name": "The entry of the tape list's load: (tape, fresh). Its first eight bytes are a frame, two saved registers and a stack step."
+  },
+  {
+   "address": "0x8c0d75f6",
+   "length": 8,
+   "sum": "0xe6960827",
+   "group": "vtape",
+   "name": "At the end of the tape list's builder, the 8-byte call that hands the rows' tape numbers and names to the list's screen: (screen, the numbers' vector, the names' vector, the cursor on the stack)."
+  },
+  {
+   "address": "0x8c0d863c",
+   "length": 8,
+   "sum": "0x02889ee9",
+   "group": "vtape",
+   "name": "The entry of the tape list's delete of the highlighted tape: (the list's object). Its first eight bytes are a frame, saved registers and a stack step."
+  },
+  {
+   "address": "0x8c0d8396",
+   "length": 8,
+   "sum": "0xc0e34c74",
+   "group": "vtape",
+   "name": "In the tape list's copy of a tape, the 8-byte call that asks for a free slot; the list's object is still in R0 and the call's answer is -1 for none."
+  },
+  {
+   "address": "0x8c0d8838",
+   "length": 8,
+   "sum": "0x645c9ff8",
+   "group": "vtape",
+   "name": "In the tape list's key handler, where a name has been typed: the 8-byte call that sets the highlighted row's label, (tape, the text)."
+  },
+  {
+   "address": "0x8c0d79dc",
+   "length": 8,
+   "sum": "0xc0e34c74",
+   "group": "vtape",
+   "name": "In the tape list's NEW, the 8-byte call that asks for a free slot; the list's object is still in R0 and the call's answer is -1 for none, at which NEW does nothing."
+  },
+  {
+   "address": "0x8c0d6ec4",
+   "length": 8,
+   "sum": "0xbd3c7d08",
+   "group": "vtape",
+   "name": "In the tape list, the 8-byte call that hands the highlighted tape's length (a float, seconds over 360) to the list's screen."
+  },
+  {
+   "address": "0x8fc84ed0",
+   "length": 8,
+   "sum": "0xc0e34c74",
+   "group": "vtape",
+   "name": "In the tape list's screen, the 8-byte call that asks for a free slot to light or dim the NEW key (-1: dim). No argument."
+  },
+  {
+   "address": "0x8c0d87ec",
+   "length": 8,
+   "sum": "0xdf061f60",
+   "group": "vtape",
+   "name": "In the tape list's key handler, while a name is being edited: the key and the entry put into R1 and R0 and the 4-byte call of TE's text entry's key function; its answer is tested right after."
+  }
+ ],
+ "image": [],
+ "tables": [
+  {
+   "file": "vtape/vtape_table.s",
+   "part": "vtape",
+   "symbol": "op1f_boot_table",
+   "entries": [
+    {
+     "address": "0x8c0b2db0",
+     "form": "call",
+     "target": "vtape_service",
+     "does": "Makes TE's call as it was, then one step of ours: the start's look, a switch of tapes, a new tape, a delete, the room, on the thread where TE runs its own tape service and edits."
+    },
+    {
+     "address": "0x8d500688",
+     "form": "jump",
+     "target": "vt_read_entry",
+     "room": "vt_read_room",
+     "copies": 8,
+     "does": "A read of the handle a virtual tape stands behind is answered from the tape's file; every other handle goes on into the firmware's function through a trampoline of eight bytes."
+    },
+    {
+     "address": "0x8d500b88",
+     "form": "jump",
+     "target": "vt_write_entry",
+     "room": "vt_write_room",
+     "copies": 8,
+     "does": "A write to the handle a virtual tape stands behind goes into the tape's file; every other handle goes on into the firmware's function through a trampoline of eight bytes."
+    },
+    {
+     "address": "0x8c0b459c",
+     "form": "call",
+     "target": "vt_boot_open",
+     "does": "The start's count and its way back to the slot's own tape, then TE's call as it was."
+    },
+    {
+     "address": "0x8c0d6c84",
+     "form": "jump",
+     "target": "vt_load_c",
+     "room": "vt_load_room",
+     "copies": 8,
+     "does": "A tape number of 8 or more is a row of the library: that tape is put into the library's slot and the slot is loaded. Every other number goes on into the firmware's function through a trampoline of eight bytes."
+    },
+    {
+     "address": "0x8c0d75f6",
+     "form": "call",
+     "target": "vt_list_entry",
+     "does": "Gives every tape a row that does not move: the slot's row for the slot's own tape, a row for each tape of the library in the order they were made (the loaded one with the slot's number) and a row for the free room; the highlight put on the loaded tape's row; then TE's call as it was."
+    },
+    {
+     "address": "0x8c0d863c",
+     "form": "jump",
+     "target": "vt_delete_c",
+     "room": "vt_delete_room",
+     "copies": 8,
+     "does": "A row of the library is deleted by ours; the slot's row while a library tape is in it brings the slot's own tape back first. Every other row goes on into the firmware's function through a trampoline of eight bytes."
+    },
+    {
+     "address": "0x8c0d8396",
+     "form": "call",
+     "target": "vt_copy_slot",
+     "does": "Answers none for a row of the library that is in no slot, else makes TE's call as it was."
+    },
+    {
+     "address": "0x8c0d8838",
+     "form": "call",
+     "target": "vt_name_set",
+     "does": "A row of the library keeps the name in the library's list; a slot's row goes on to TE's call as it was."
+    },
+    {
+     "address": "0x8c0d79dc",
+     "form": "call",
+     "target": "vt_new_slot",
+     "does": "Makes TE's call as it was; when no slot is free, makes a new tape in the library and loads it."
+    },
+    {
+     "address": "0x8c0d6ec4",
+     "form": "call",
+     "target": "vt_list_dur",
+     "does": "For a row of the library gives that tape's length, then makes TE's call as it was."
+    },
+    {
+     "address": "0x8fc84ed0",
+     "form": "call",
+     "target": "vt_new_lit",
+     "does": "Makes TE's call as it was; when no slot is free but the library can take a tape, answers a slot, so that NEW is lit."
+    },
+    {
+     "address": "0x8c0d87ec",
+     "form": "call",
+     "target": "vt_entry_stub",
+     "does": "A key of the keybed types a sign of TE's alphabet at the cursor (shift held: digits and the other signs); DELETE after the name's end goes back one letter; every other key goes to TE's entry as before."
+    }
+   ]
+  }
+ ]
+}

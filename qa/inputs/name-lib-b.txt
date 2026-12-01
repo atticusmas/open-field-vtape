@@ -1,0 +1,23 @@
+6000 press 4
+10000 down 38
+10100 press 4
+10300 up 38
+11200 shot m00-list-after-restart
+11550 turn 1 -8
+11900 turn 1 -8
+12250 turn 1 -8
+12600 turn 1 -8
+12950 turn 1 -8
+13350 shot m01-on-unit
+13850 press 7
+17350 down 38
+17450 press 4
+17650 up 38
+18550 shot m02-unit-loaded
+18900 turn 1 8
+19250 turn 1 8
+19600 turn 1 8
+19950 turn 1 8
+20350 shot m03-on-L2
+20850 press 4
+24850 shot m04-end

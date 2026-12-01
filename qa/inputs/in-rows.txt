@@ -1,0 +1,144 @@
+6000 press 4
+6700 down 38
+6800 press 4
+7000 up 38
+7900 shot r00-stock-list
+8400 press 8
+11800 down 38
+11900 press 4
+12100 up 38
+13000 shot r01-after-new1
+13500 press 8
+16900 down 38
+17000 press 4
+17200 up 38
+18100 shot r02-after-new2
+18600 press 8
+22000 down 38
+22100 press 4
+22300 up 38
+23200 shot r03-after-new3
+23550 turn 1 -8
+23900 turn 1 -8
+24400 shot r04-on-L1
+24900 press 7
+27900 down 38
+28000 press 4
+28200 up 38
+29100 shot r05-L1-loaded
+29450 turn 1 -8
+29800 turn 1 -8
+30150 turn 1 -8
+30650 shot r06-on-unit
+31150 press 7
+34150 down 38
+34250 press 4
+34450 up 38
+35350 shot r07-unit-loaded
+35700 turn 1 8
+36050 turn 1 8
+36400 turn 1 8
+36750 turn 1 8
+37250 shot r08-on-L2
+37750 press 7
+40750 down 38
+40850 press 4
+41050 up 38
+41950 shot r09-L2-loaded
+42300 turn 1 -8
+42800 shot r10-on-L1
+43300 press 6
+44550 turn 1 8
+44900 turn 1 8
+45250 turn 1 8
+45650 press 7
+46000 turn 1 8
+46350 turn 1 8
+46850 press 6
+47750 shot r11-named-L1
+48250 press 9
+49150 shot r12-delete-ask
+49300 down 6
+49450 down 7
+49600 down 8
+49750 down 9
+49900 up 6
+50050 up 7
+50200 up 8
+50350 up 9
+52750 shot r13-deleted-L1
+53250 press 8
+56650 down 38
+56750 press 4
+56950 up 38
+57850 shot r14-new-after-delete
+58200 turn 1 -8
+58550 turn 1 -8
+58900 turn 1 -8
+59250 turn 1 -8
+59600 turn 1 -8
+59950 turn 1 -8
+60300 turn 1 -8
+60650 turn 1 -8
+61150 shot r15-on-t3
+61650 press 7
+64650 down 38
+64750 press 4
+64950 up 38
+65850 shot r16-t3-loaded
+66350 press 6
+67600 turn 1 8
+67950 turn 1 8
+68300 turn 1 8
+68700 press 7
+69050 turn 1 8
+69400 turn 1 8
+69900 press 6
+70800 shot r17-t3-named
+71150 turn 1 8
+71500 turn 1 8
+71850 turn 1 8
+72350 shot r18-on-unit
+72850 press 6
+74100 turn 1 8
+74450 turn 1 8
+74800 turn 1 8
+75200 press 7
+75550 turn 1 8
+75900 turn 1 8
+76400 press 6
+77300 shot r19-unit-named
+77800 press 7
+80800 down 38
+80900 press 4
+81100 up 38
+82000 shot r20-unit-loaded-from-t3
+82350 turn 1 8
+82700 turn 1 8
+83050 turn 1 8
+83550 shot r21-on-L2
+84050 press 6
+85300 turn 1 8
+85650 turn 1 8
+86000 turn 1 8
+86400 press 7
+86750 turn 1 8
+87100 turn 1 8
+87600 press 6
+88500 shot r22-L2-named
+89000 press 7
+92000 down 38
+92100 press 4
+92300 up 38
+93200 shot r23-L2-loaded
+93700 press 6
+94950 turn 1 8
+95300 turn 1 8
+95650 turn 1 8
+96050 press 7
+96400 turn 1 8
+96750 turn 1 8
+97250 press 6
+98150 shot r24-loaded-L2-named
+98650 press 4
+99650 shot z-end

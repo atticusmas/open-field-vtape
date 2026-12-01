@@ -1,0 +1,102 @@
+6000 press 4
+6700 down 38
+6800 press 4
+7000 up 38
+7900 shot n00-stock-list
+8400 press 8
+11800 down 38
+11900 press 4
+12100 up 38
+13000 shot n01-after-new1
+13500 press 8
+16900 down 38
+17000 press 4
+17200 up 38
+18100 shot n02-after-new2
+18600 press 8
+22000 down 38
+22100 press 4
+22300 up 38
+23200 shot n03-after-new3
+23700 press 4
+24600 down 4
+24750 press 6
+24900 up 4
+25400 shot n04-track5
+25700 press 35
+25900 press 35
+26300 down 33
+26600 down 39
+29100 up 39
+29300 up 33
+29600 press 35
+30400 shot n05-take-t5
+30400 down 38
+30500 press 4
+30700 up 38
+31600 shot n06-list-L3-loaded
+32100 press 6
+33900 shot n07-L3-open
+34200 press 40
+34500 press 41
+34800 press 14
+35100 press 39
+35400 press 25
+35900 shot n07-L3-typed
+36300 press 6
+37800 shot n07-L3-ok
+38150 turn 1 -8
+38500 turn 1 -8
+38900 shot n08-on-L1
+39400 press 6
+41200 shot n09-L1-open
+41500 press 31
+41800 press 39
+42100 press 24
+42400 press 30
+42700 press 41
+43200 shot n09-L1-typed
+43600 press 6
+45100 shot n09-L1-ok
+45450 turn 1 8
+45850 shot n10-on-L2
+46350 press 6
+48150 shot n11-L2-open
+48450 press 48
+48750 press 39
+49050 press 22
+49550 shot n11-L2-typed
+49950 press 6
+51450 shot n11-L2-ok
+51800 turn 1 -8
+52150 turn 1 -8
+52500 turn 1 -8
+52850 turn 1 -8
+53250 shot n12-on-unit
+53750 press 6
+55550 shot n13-unit-open
+55850 press 28
+56150 press 48
+56450 press 31
+56750 press 41
+57250 shot n13-unit-typed
+57650 press 6
+59150 shot n13-unit-ok
+59500 turn 1 -8
+59850 turn 1 -8
+60200 turn 1 -8
+60600 shot n14-on-t3
+61100 press 6
+62900 shot n15-t3-open
+63200 press 24
+63500 press 32
+63800 press 23
+64100 press 41
+64600 shot n15-t3-typed
+65000 press 6
+66500 shot n15-t3-ok
+67000 press 4
+67800 shot n16-tape
+68100 press 34
+71100 press 35
+79100 shot n17-end

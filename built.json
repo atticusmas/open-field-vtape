@@ -1,0 +1,9 @@
+{
+ "about": "The size and SHA-256 vtape.pack must have. build.py holds each build to them; build.py --update writes them anew.",
+ "files": {
+  "vtape.pack": {
+   "bytes": 47553,
+   "sha256": "e0e7447ca5c8fd0ac89012af871eb14e75393f64f7c8f4f0df898efc1a2e9188"
+  }
+ }
+}

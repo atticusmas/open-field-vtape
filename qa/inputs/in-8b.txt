@@ -1,0 +1,72 @@
+6000 press 4
+6400 press 4
+6800 press 35
+7050 press 35
+7650 press 34
+7650 shot play-A-p2
+36650 press 35
+36950 press 35
+37650 down 38
+37750 press 4
+37950 up 38
+39200 turn 1 8
+39700 shot on-B
+40100 press 7
+43500 press 4
+43900 press 35
+44150 press 35
+44750 press 34
+44750 shot play-B-p2
+73750 press 35
+74050 press 35
+74750 down 38
+74850 press 4
+75050 up 38
+76300 turn 1 -8
+76800 shot on-A
+77200 press 7
+80600 press 4
+81000 press 35
+81250 press 35
+81850 press 34
+81850 shot play-A-p3
+110850 press 35
+111150 press 35
+111850 down 38
+111950 press 4
+112150 up 38
+113400 turn 1 8
+113900 shot on-B
+114300 press 7
+117700 press 4
+118100 press 35
+118350 press 35
+118950 press 34
+118950 shot play-B-p3
+147950 press 35
+148250 press 35
+148950 down 38
+149050 press 4
+149250 up 38
+150500 turn 1 -8
+150850 turn 1 -8
+151200 turn 1 -8
+151550 turn 1 -8
+152050 shot on-unit
+152450 press 7
+157150 down 38
+157250 press 4
+157450 up 38
+158700 turn 1 8
+159050 turn 1 8
+159400 turn 1 8
+159900 shot on-A
+160300 press 7
+163700 press 4
+164100 press 35
+164350 press 35
+164950 press 34
+164950 shot play-A-p4
+193950 press 35
+194250 press 35
+198250 shot z-end
