@@ -1,6 +1,6 @@
 // shelf_core.h: the parts of shelf that touch nothing of the unit: the shelf file's form, the sums, the tape
 // document's padding ids read and written again, the tape list's label read and set, the chunks a map names.
-// Freestanding (no library, no division); compiled for the Mac as it is by tests/core_test.cpp.
+// Freestanding (no library, no division): it needs nothing of the unit, so a computer can compile it as it is.
 #ifndef SHELF_CORE_H
 #define SHELF_CORE_H
 

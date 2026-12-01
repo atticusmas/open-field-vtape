@@ -72,12 +72,14 @@ Hold **shift** and press **COM**, then **T1** (the unit's settings) > **PACKS** 
 
 ## Install
 
-You need open-field installed on the unit, on OS 1.7.3, with base 32 or later. vtape was tested with base 50.
+You need open-field installed on the unit, on OS 1.7.3, with base 32 or later. vtape was tested with base 50 (on a unit and in the emulator) and base 51 (in the emulator).
 
 - **The install page** (once vtape is listed): open [the install page](https://lap0573.github.io/open-field/), tick **vtape** under "tape", and apply.
 - **By hand:** download `vtape.pack`, put the unit in disk mode, copy the file into the folder `packs`, leave disk mode and restart.
 
 Over an earlier vtape, it reads the library as it is: the same files, the same layout.
+
+vtape writes a few lines to the unit's log: one at each start (`vtape: start: ...`), one for each NEW, LOAD and DELETE of a library tape (`vtape: op ...`), and one when the disk is full.
 
 If a pack ever acts up, hold the help key while you switch on: the unit starts without any packs, that one time. Read "Going back" first if a library tape is loaded.
 
@@ -93,20 +95,17 @@ The library's files stay on the unit after vtape is taken off. Put vtape back an
 
 ## What was tested
 
-- **On a unit:** vtape 1 (the library in TE's own list) ran on the author's own OP-1 Field from 2026-11-30, and vtape 3 from 2026-12-01, with base 50, `8 tracks` 14 and about 27 other packs. It loaded with every pack and no fault or refusal in the log. The author used it and reports that it works. That is everyday use, not a measured test: the full tests ran in the emulator. The picture below is that unit's screen, TE's list with vtape 3 on it (its library empty at the time).
+- **On a unit:** the author's own OP-1 Field, with base 50, `8 tracks` 14 and about 27 other packs. vtape 1 (the library in TE's own list) ran there from 2026-11-30 and vtape 3 from 2026-12-01: it loaded with every pack, with no fault or refusal in the log, and the author used the library and named tapes with the keybed, which worked. vtape 4 is vtape 3 with its test code and test log lines taken out; it goes on the same unit next. That is everyday use, not a measured test: the full tests ran in the emulator. The picture below is that unit's screen with vtape 3 on it (its library empty at the time).
 
   ![TE's tape list on the author's unit, with vtape 3 loaded](shots/vtape-on-a-unit.png)
-- **In an emulator** of the unit (the author's [op1emu](https://github.com/atticusmas/op1emu), running the unit's own firmware), with vtape 3 itself:
-  - naming by keys: every key and shift sign, backspace, OK and CANCEL, on TE's own rows, library rows and the loaded library tape, with `8 tracks` on and a take on track 5; every name still there after a restart;
+- **In an emulator** of the unit (the author's [op1emu](https://github.com/atticusmas/op1emu), running the unit's own firmware), with `vtape.pack` itself and the author's 30 packs (`8 tracks` 14 among them), once on **base 50** and once on **base 51**:
+  - naming by keys: every key and shift sign, backspace, OK and CANCEL, the keybed silent while naming; on TE's own rows, library rows and the loaded library tape, with `8 tracks` on and a take on track 5; every name still there after a restart;
   - the rows keep their order (21 builds of the list, none out of place);
-  - two library tapes with a take on each of tracks 1 to 8, switched back and forth five times: every track byte for byte the same;
-  - the start's guard: seven kinds of damaged tape files, each brought back to the slot's own tape;
-  - an active soak of 37.6 minutes on the emulator's model of the card at the unit's timing, with the author's 26 packs and `8 tracks`: takes on tracks 5 to 8, LOAD, NEW, DELETE, 60 names typed, three power cuts. No fault, no late audio block;
-  - an idle soak of 62 minutes with two eight-track library tapes: no fault, no late audio block;
-  - a 32-minute naming soak with seeded random keys: no fault, no late audio block.
+  - two library tapes with a take on each of tracks 1 to 8, switched back and forth: every track byte for byte the same;
+  - an active soak of 25 minutes on the emulator's model of the card at the unit's timing: takes on tracks 5 to 8, NEW, LOAD, DELETE, a naming soak, two power cuts and a start after each. No fault, no late audio block.
 
-  With a library tape playing four tracks, the screen drew 56.5 frames a second, against 57.8 from the slot's own storage (measured with vtape 2, whose tape code vtape 3 keeps as it is). [QA.md](QA.md) has the details and the key scripts.
-- **Not tested:** the computer's side of disk mode with a library tape loaded; going back from vtape 3 to an older vtape; base 51 (its change does not touch vtape's places).
+  With vtape 3, whose tape code vtape 4 keeps as it is, also: the start's guard (seven kinds of damaged tape files, each brought back to the slot's own tape), a 37.6-minute active soak with three power cuts and a 62-minute idle soak with two eight-track tapes, each without a fault or a late audio block. With a library tape playing four tracks, the screen drew 56.5 frames a second, against 57.8 from the slot's own storage (measured with vtape 2). [QA.md](QA.md) has the details and the key scripts.
+- **Not tested:** the computer's side of disk mode with a library tape loaded; going back from vtape 4 to an older vtape.
 
 ## Known limits
 
@@ -116,15 +115,14 @@ The library's files stay on the unit after vtape is taken off. Put vtape back an
 - 16 library tapes at most, as far as the disk goes. With tapes of about 126 MB each, about 15 fit beside TE's eight.
 - With `8 tracks`, a library tape that has anything on tracks 5 to 8 is a sparse file 1 GB long. It costs only what is recorded. But a tool that copies it byte for byte would move 1 GB.
 - vtape changes thirteen places of the firmware. Another pack that changes one of the same places cannot load beside it: the loader leaves one of them out. No listed pack is known to clash, but not every pack was tried.
-- The log's start line still says `vtape 3: for the emulator`. It is a leftover of testing and changes nothing.
 
 ## Size
 
 | | |
 | --- | --- |
-| `vtape.pack` | 47,553 bytes, version 3 (13.8 KB of it is the keys' map's picture instructions) |
-| SHA-256 | `e0e7447ca5c8fd0ac89012af871eb14e75393f64f7c8f4f0df898efc1a2e9188` |
-| Pack room on the unit | 33,164 bytes (body 21,796 + lists 11,368) |
+| `vtape.pack` | 44,049 bytes, version 4 (13.8 KB of it is the keys' map's picture instructions) |
+| SHA-256 | `3a1e32763b572ccf0ec9113155da1550dd2d029d62cb8e9f13622454c8f4d229` |
+| Pack room on the unit | 29,660 bytes (body 19,456 + lists 10,204) |
 | Working memory | 73,728 bytes, asked of the base at the start |
 | Places of the firmware changed | 13 |
 

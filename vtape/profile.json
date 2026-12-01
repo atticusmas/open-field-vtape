@@ -102,7 +102,7 @@
    "length": 8,
    "sum": "0xdf061f60",
    "group": "vtape",
-   "name": "In the tape list's key handler, while a name is being edited: the key and the entry put into R1 and R0 and the 4-byte call of TE's text entry's key function; its answer is tested right after."
+   "name": "In the tape list's key handler, while a name is being edited: the key and the entry put into R1 and R0 and the 4-byte call of TE's text entry's key function; its answer is checked right after."
   }
  ],
  "image": [],

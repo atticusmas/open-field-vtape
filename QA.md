@@ -1,23 +1,34 @@
 # What was tested, and how
 
-Everything in the table below ran in an emulator of the OP-1 Field, [op1emu](https://github.com/atticusmas/op1emu), which runs the unit's own firmware (OS 1.7.3+0) with open-field's loader and base 50. Each run counted ran to its end (op1emu's verdict `RUN-OK`); a run that did not finish counts as a failure. The pack in every run is `vtape.pack` of this repository (SHA-256 `e0e7447c…`), unless a row says otherwise.
+Everything below ran in an emulator of the OP-1 Field, [op1emu](https://github.com/atticusmas/op1emu), which runs the unit's own firmware (OS 1.7.3+0) with open-field's loader. Each run counted ran to its end (op1emu's verdict `RUN-OK`); a run that did not finish counts as a failure.
 
 A test in an emulator is not a test on a unit. What ran on a unit is in the README, under "What was tested".
 
-## The tests
+## vtape 4 (this repository's `vtape.pack`, SHA-256 `3a1e3276…`)
+
+With the author's 30 packs (`8 tracks` 14 among them), each test once on base 50 and once on base 51 (open-field's `builder/base.pack` at `7462c91`). Every start ran all 30 packs and left none out.
+
+| Test | What it does | Base 50 | Base 51 |
+| --- | --- | --- | --- |
+| Naming, key by key (`type-porch`, `all-keys`, `first-half`, `shift-digits`, `shift-signs`, `long-shift-space`) | Every key types its sign: `a`..`l`, `m`..`x`, `1`..`0`, `y z # - ` and the space; backspace; CANCEL; OK. The audio recorded in `all-keys`: the keybed is silent while the entry is open, and a note plays after OK | PASS | PASS |
+| Naming on every kind of row (`name-lib-a`, then `name-lib-b` as the next start) | Three NEW on a full unit, a take on track 5 with `8 tracks` on, then names typed on two library rows, the loaded library tape, the slot's own tape and one of TE's slots. Then a restart | PASS: every name in the library's list and in TE's index, still there after the restart | PASS |
+| The gestures (`in-gest`) | NEW, LOAD, DELETE, the copy and the free room's row | Ran; the same operations, library files and names as vtape 3 on the same disk | Ran, the same |
+| The rows' order (`in-rows`) | NEW, LOAD, NAME and DELETE in many orders; every build of TE's list read from the log | PASS: 21 builds, no row out of place | PASS |
+| `8 tracks`, two tapes (`in-8a`, then `in-8b` as the next start) | Two library tapes, a take of its own note on each of tracks 1 to 8; then LOAD back and forth | PASS: every track of both tapes byte for byte the same after the switches | PASS |
+| Active soak, 25.3 minutes | On the emulator's model of the card (TE's own file system, `--msi yaffs`) at the unit's timing (`--timing unit`). 12 minutes of takes (some on tracks 5 to 8), NEW, LOAD, DELETE (`soak_input.py`), ended as a power cut ends it right after a take; 12 minutes of naming (`name_soak.py`), ended by a power cut; then a start | ALL HELD: no fault, no late audio block; 26 operations, all done | ALL HELD, the same |
+
+The rows' order is read from a log line that the released pack does not write. That test ran on a build of the same source with that one line added back, kept outside this repository.
+
+## vtape 3 (the same tape code; its tests are not repeated for vtape 4)
 
 | Test | What it does | Result |
 | --- | --- | --- |
-| Naming, key by key (`type-porch`, `all-keys`, `first-half`, `shift-digits`, `shift-signs`, `long-shift-space`) | Every key types its sign: `a`..`l`, `m`..`x`, `1`..`0`, `y z # - ` and the space; backspace; CANCEL; OK. The audio recorded in `all-keys`: the keybed is silent while the entry is open, and a note plays after OK | PASS, six runs. Backspace over a typed space failed before its fix (`porcy` for `porchy`) and passes after |
-| Naming on every kind of row (`name-lib-a`, then `name-lib-b` as the next start) | Three NEW on a full unit, a take on track 5 with `8 tracks` on, then names typed on two library rows, the loaded library tape, the slot's own tape and one of TE's slots. Then a restart | PASS: every name in the library's list and in TE's index, still there after the restart. The same script with vtape 2 fails (its keys type nothing) |
-| The rows' order (`in-rows`) | NEW, LOAD, NAME and DELETE in many orders; every build of TE's list is read from the log | PASS: 21 builds, no row out of place |
-| `8 tracks`, two tapes (`in-8a`, then `in-8b` as the next start) | Two library tapes, a take of its own note on each of tracks 1 to 8; then LOAD back and forth five times | PASS: every track of both tapes byte for byte the same after the switches; the two tapes differ on every track; `8 tracks` finds tracks 5 to 8 at every load |
 | The start's guard (`in-guard`, seven cases) | A library tape loaded, its files then damaged in seven ways (a bad tape type, no document, no audio file, a short document, map or audio file, and none) | PASS, 7 of 7: a tape that stops the start is set aside, and the next start is on the slot's own tape |
-| Active soak, 37.6 minutes | On the emulator's model of the card (TE's own file system, `--msi yaffs`) at the unit's timing (`--timing unit`), with the author's 26 packs and `8 tracks` 14. Three segments of 12 minutes, each ended as a power cut ends it, then a start. Segments 1 and 3: takes (half on tracks 5 to 8), overdubs, lifts and drops, LOAD, NEW, DELETE (`soak_input.py`). Segment 2: naming (`name_soak.py`) | ALL HELD: no fault, no late audio block. 44 operations of ours, all done (22 NEW, 16 LOAD, 6 DELETE); 60 names set or cancelled; 183 builds of the list, no row out of place. A switch 122 to 127 ms on average, 148 ms at most |
-| Idle soak, 62 minutes | The same card model and packs; two library tapes with takes on tracks 1 to 8, then tape A played from its start every 5 minutes | ALL HELD: no fault, no late audio block; the OS heap flat after the start |
-| Naming soak, 32 minutes (`name_soak.py`, seed 32) | Seeded random naming gestures with notes in other modes, the author's 26 packs | PASS: no fault, no late audio block; every name left uses only TE's signs |
+| Active soak, 37.6 minutes | The card model at the unit's timing, the author's 26 packs and `8 tracks` 14. Three segments of 12 minutes, each ended as a power cut ends it, then a start | ALL HELD: no fault, no late audio block; 44 operations, all done; 60 names set or cancelled; a switch 122 to 127 ms on average, 148 ms at most |
+| Idle soak, 62 minutes | Two library tapes with takes on tracks 1 to 8, then tape A played from its start every 5 minutes | ALL HELD: no fault, no late audio block |
+| Naming soak, 32 minutes | Seeded random naming gestures with notes in other modes | PASS: no fault, no late audio block |
 
-Measured with vtape 2, whose tape code vtape 3 keeps as it is: 56.5 frames a second with four tracks playing from a library tape and 54.8 with eight, against 57.8 from the slot's own storage; a chunk read 14.5 ms on average and 23.5 ms at most; a full four-track tape costs 489 MB of the disk, a full eight-track tape 978 MB.
+Measured with vtape 2: 56.5 frames a second with four tracks playing from a library tape and 54.8 with eight, against 57.8 from the slot's own storage; a chunk read 14.5 ms on average and 23.5 ms at most; a full four-track tape costs 489 MB of the disk, a full eight-track tape 978 MB.
 
 One late audio block (1.6 ms) was seen once, in vtape 2's active soak, at a start after a power cut. A replay of that start without vtape has it at the same moment, right after `8 tracks`' snapshot of the tape at the start. It is not vtape's.
 

@@ -21,7 +21,7 @@ op1f_card_vtape_level:
 .global op1f_card_vtape
 .type op1f_card_vtape, STT_OBJECT
 op1f_card_vtape:
-    .long 0x44524143, 64, 6, 3
+    .long 0x44524143, 64, 6, 4
     .ascii "vtape"
     .fill 11, 1, 0
     .long vtape_frame

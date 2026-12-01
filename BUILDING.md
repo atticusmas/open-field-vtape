@@ -21,8 +21,8 @@ It builds into `out/` (the folder must be new or empty; name another with `--out
 
 ```
 note: the card in vtape/ was used as it is (no --display)
-the same  vtape.pack    47553 bytes  e0e7447ca5c8fd0ac89012af871eb14e75393f64f7c8f4f0df898efc1a2e9188
-room: 33164 bytes of pack room (body 21796 + lists 11368)
+the same  vtape.pack    44049 bytes  3a1e32763b572ccf0ec9113155da1550dd2d029d62cb8e9f13622454c8f4d229
+room: 29660 bytes of pack room (body 19456 + lists 10204)
 ```
 
 `the same` means the file came out byte for byte as `built.json` keeps it, and as `vtape.pack` at the top of this repository is. It answers 0 then, 1 when the file differs, and 2 when it could not build. The full log of each step is `out/build.log`.

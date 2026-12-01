@@ -1,4 +1,4 @@
-// vtape 3: more tapes in TE's own tape list (README.md says what it does and how to use it).
+// vtape 4: more tapes in TE's own tape list (README.md says what it does and how to use it).
 //
 // One of the eight tape slots is given a library of up to 16 more tapes. Tape 0 of the library is the slot's own
 // tape, on its partition, as stock has it. Every other tape's audio is a file, user/pf/vtape/tNN.raw: the firmware's
@@ -97,12 +97,10 @@ typedef u32 (*F2Fn)(u32, u32);
 #define ROM_FDIV FW(F2Fn, 0x040219e4)
 
 enum : u32 {
-    A_DOC_DIRTY = 0x0802327eu,     // a byte: the tape's document waits to be written
     A_SLOTS = 0x84c68ae8u,         // 24 cache slot records of 28 bytes
     A_CURSOR = 0x848cff98u,        // the chunk allocator's next-fit cursor
     A_PARTS = 0x84020c4cu,         // the partition table: 16 entries of 20 bytes, the name's address first
-    A_TEXT_OWN = 0x8491bfe8u,      // the word TE's texts carry first
-    A_TCB = 0x11802f24u            // FreeRTOS's running task
+    A_TEXT_OWN = 0x8491bfe8u       // the word TE's texts carry first
 };
 #define R8(a) (*(volatile u8*)(a))
 #define R32(a) (*(volatile u32*)(a))
@@ -163,9 +161,6 @@ static volatile u32 g_free_kib = 0xffffffffu, g_room_refused, g_writes;   // g_w
 // down to 27 MiB free a file's reads and writes take what they always take; from about 25 MiB yaffs's clean-up runs
 // inside the writes (a write up to 277 ms, a read up to 1 s late, the display at 7 to 17 frames a second).
 enum : u32 { HARD_FLOOR_KIB = 64u * 1024u };
-struct Stat { volatile u32 n, most, sum, bytes; };
-static Stat s_rd, s_wr;
-static void stat_add(Stat& s, u32 t, u32 bytes) { s.n = s.n + 1; s.sum = s.sum + t; s.bytes = s.bytes + bytes; if (t > s.most) s.most = t; }
 static u32 t256(u64 d) { const u32 lo = (u32)d, hi = (u32)(d >> 32); return (hi << 24) | (lo >> 8); }   // cycles / 256: 0.64 us at 400 MHz
 static void lock() { while (vt_try_lock()) TE_SLEEP(1u); }
 static void unlock() { vt_io_busy = 0; }
@@ -257,14 +252,12 @@ extern "C" int vt_read_c(int h, u32 off, u32 bytes, void* buf, u32 a5, u32 a6) {
     if (vt_handle == -2) first_look();
     if (h != vt_handle) return ((Part6Fn)(void*)vt_read_room)(h, off, bytes, buf, a5, a6);
     if (g_fd < 0) return -1;
-    const u64 t0 = vt_cycles();
     lock();
     Y_LSEEK(g_fd, off, 0, 0);
     int got = Y_READ(g_fd, buf, bytes);
     unlock();
     if (got < 0) return -1;
     for (u32 i = (u32)got; i < bytes; ++i) ((volatile u8*)buf)[i] = 0;    // behind the file's end: nothing was ever written there
-    stat_add(s_rd, t256(vt_cycles() - t0), bytes);
     return (int)bytes;
 }
 extern "C" int vt_write_c(int h, u32 off, u32 bytes, void* buf, u32 a5, u32 a6) asm("vt_write_c");
@@ -273,12 +266,10 @@ extern "C" int vt_write_c(int h, u32 off, u32 bytes, void* buf, u32 a5, u32 a6) 
     if (h != vt_handle) return ((Part6Fn)(void*)vt_write_room)(h, off, bytes, buf, a5, a6);
     if (g_fd < 0) return -1;
     if (g_free_kib < HARD_FLOOR_KIB) { g_room_refused = g_room_refused + 1; return -1; }
-    const u64 t0 = vt_cycles();
     lock();
     Y_LSEEK(g_fd, off, 0, 0);
     const int w = Y_WRITE(g_fd, buf, bytes);
     unlock();
-    stat_add(s_wr, t256(vt_cycles() - t0), bytes);
     g_writes = g_writes + 1;
     return w == (int)bytes ? (int)bytes : -1;
 }
@@ -299,16 +290,9 @@ static u8* mem() { return (u8*)op1f_memory(&op1f_card_vtape, 0); }
 enum { OP_NONE, OP_NEW, OP_LOAD, OP_DELETE };
 enum { R_OK, R_DISK, R_NO_TAPE, R_ROOM, R_FULL, R_IO, R_OTHER_SLOT, R_EMPTY, R_INERT, R_BAD_DOC, R_NOT_YET, R_THREAD, R_COUNT };
 static Lib g_lib;
-static volatile u32 g_booted, g_recovered, g_disk, g_passes, g_main_tcb, g_popup, g_armed = 1;
+static volatile u32 g_booted, g_recovered, g_disk, g_passes, g_popup, g_armed = 1;
 static volatile u32 g_t_switch;                                           // the last switch, cycles / 256
-static volatile u32 g_t_flush, g_flushes;                                 // the last flush of the tape's file, cycles / 256; how many
 static void* volatile g_list;                                             // TE's tape list's object, once it has built its rows
-#ifdef VT_CUT
-static volatile u32 g_cut_hit;                                            // a test build stops the main loop for good at one step
-#define CUT(n) do { if ((VT_CUT) == (n)) { g_cut_hit = (n); for (;;) TE_SLEEP(100u); } } while (0)
-#else
-#define CUT(n) do { } while (0)
-#endif
 
 static u32 floor_kib() { const int o = op1f_option(&op1f_card_vtape, 0); return o == 1 ? 512u * 1024u : o == 2 ? 100u * 1024u : 1024u * 1024u; }
 static u32 free_kib() {
@@ -319,8 +303,6 @@ static u32 free_kib() {
 }
 // TE's key handlers (LOAD, NEW, DELETE, NAME) run on the key thread, not in the main loop: TE's own eject and load run
 // there, and so does everything of ours that changes the library. The main loop's step only looks, flushes and counts.
-static volatile u32 g_list_tcb;
-static void on_list() { const u32 t = R32(A_TCB); if (t != g_list_tcb) { g_list_tcb = t; ev(8, t, g_main_tcb); } }
 static int lib_write() { g_lib.magic = LIB_MAGIC; g_lib.sum = sum_of(&g_lib, sizeof g_lib - 4u); return file_put_by(P_LIB_T, P_LIB, &g_lib, sizeof g_lib); }
 static int copy_file(const char* from, const char* to) {                  // a small file, whole, through a spare name
     const int n = file_get(from, B_BUF, M_BYTES);
@@ -411,17 +393,14 @@ static int switch_now(int from, int to, int fresh, int again) {
     const int slot = g_slot, mounted = TE_TAPE_INDEX() == slot;
     Sw s;
     if (!again) {
-        if (mounted) { TE_MAP_FLUSH(); TE_EJECT(); if (R8(A_DOC_DIRTY)) ev(6, 1u); }
-        CUT(1);
+        if (mounted) { TE_MAP_FLUSH(); TE_EJECT(); }
         if (from == 0) {                                                  // the slot's own tape leaves: its name as TE's list has it now
             char* js = (char*)B_BUF; const int is = file_get(P_INDEX, js, 8192u); char l[SC_LABEL];
             if (is > 0 && sc_label_get(js, (u32)is, slot, l) && l[0]) for (int k = 0; k < LABEL; ++k) g_lib.e[0].label[k] = k < LABEL - 1 ? l[k] : 0;
         }
         if (!docs_out(slot, from)) { if (mounted) TE_LOAD_TAPE(slot, 0); return R_IO; }
-        CUT(2);
         s.magic = SW_MAGIC; s.from = (u32)from; s.to = (u32)to; s.fresh = (u32)fresh; s.tries = 0; s.sum = sum_of(&s, sizeof s - 4u);
         if (!file_put_by(P_SW_T, P_SW, &s, sizeof s)) { if (mounted) TE_LOAD_TAPE(slot, 0); return R_IO; }
-        CUT(3);
     } else if (mounted) TE_EJECT();
     const int in = docs_in(slot, to);
     if (in <= 0) {                                                        // the other tape's files would not come: the first one's again
@@ -430,18 +409,13 @@ static int switch_now(int from, int to, int fresh, int again) {
         if (mounted || !again) TE_LOAD_TAPE(slot, 0);
         return in < 0 ? R_BAD_DOC : R_IO;
     }
-    CUT(4);
     const int wrote = cur_write(slot, to);
-    CUT(5);
     point_at(to);
     if (!wrote) return R_IO;                                              // the marker stays: the next start does it again
     TE_FILE_REMOVE(P_SW);
-    CUT(6);
     label_set(slot, g_lib.e[to].label);
     lib_write();                                                          // the length and the type of the tape that left
-    CUT(7);
     if (mounted || !again) TE_LOAD_TAPE(slot, again ? 0 : fresh);
-    CUT(8);
     return R_OK;
 }
 // The start's step, in two parts. The library's list is read as soon as the base has given the working memory, and
@@ -508,9 +482,6 @@ static int do_new(u32 type) {
     if (!g_booted) return R_NOT_YET;
     const int mounted = TE_TAPE_INDEX();
     if (g_slot < 0 && mounted < 0) return R_NO_TAPE;
-#ifdef VT_FULL
-    if (g_writes >= 8u) { g_popup = g_popup + 1; return R_ROOM; }
-#endif
     if (free_kib() < floor_kib()) { g_popup = g_popup + 1; return R_ROOM; }
     int n;
     for (n = 1; n <= LIB_MOST && g_lib.e[n].used; ++n) { }
@@ -598,77 +569,9 @@ static int do_delete(int n) {
     g_free_kib = free_kib();
     return R_OK;
 }
-#if defined(VT_FILL4)
-#define VT_FILL 3876
-#elif defined(VT_FILL8)
-#define VT_FILL 7752
-#endif
-#ifdef VT_FILL
-// A TEST BUILD ONLY (VT_FILL4: 3,876 chunks, a full four-track tape; VT_FILL8: 7,752, eight tracks): what a tape of that many chunks costs on the disk. From the main loop, a chunk a
-// pass, noise (a tape's audio does not pack) into user/pf/vtape/fill.raw; the free room is said every 256 chunks.
-static void fill_step() {
-    static i32 fd = -2; static u32 n, lcg = 1u, free0; static u64 t0;
-    if (g_passes < 600u || fd == -1) return;
-    if (fd == -2) {
-        free0 = free_kib(); t0 = vt_cycles();
-        fd = TE_FOPEN("user/pf/vtape/fill.raw", "w+b");
-        ev(7, 0, free0, (u32)fd);
-        if (fd < 0) { fd = -1; return; }
-    }
-    if (n < (u32)(VT_FILL)) {
-        u32* b = (u32*)B_BUF; int ok = 1;
-        for (int half = 0; half < 2; ++half) {
-            for (u32 i = 0; i < 16384u; ++i) { lcg = lcg * 1664525u + 1013904223u; b[i] = lcg; }
-            ok = ok && Y_WRITE(fd, b, 65536u) == 65536;
-        }
-        ++n;
-        if (!ok) { ev(7, 0xbad, n, free_kib()); Y_CLOSE(fd); fd = -1; return; }
-        if ((n & 255u) == 0u || n == (u32)(VT_FILL)) ev(7, n, free_kib(), free0, t256(vt_cycles() - t0) >> 8);
-        return;
-    }
-    Y_CLOSE(fd); fd = -1;
-    ev(7, 0xd0e, (u32)TE_FILE_SIZE("user/pf/vtape/fill.raw") >> 10, free_kib(), free0);
-}
-#endif
-#ifdef VT_TAIL
-// A TEST BUILD ONLY (VT_TAIL): at a start with a library tape in the slot, what the tape's file holds of the chunks the
-// slot's map names: how many chunks, how many of their 4 KiB pieces are all zeros, and a sum of every word, for a test
-// that cuts the power at different moments after a take and holds the starts' lines against each other. And a line
-// at every flush of the tape's file.
-static void tail_step() {
-    static u32 done;
-    if (done || g_cur <= 0 || g_fd < 0 || g_passes < 500u) return;
-    done = 1;
-    char p[40]; path_tape(p, g_slot, "_map.bin");
-    static u8 seen[1024];
-    u8* m = B_BUF + 8192u;
-    if (file_get(p, m, 8192u) != (int)SC_MAP_FILE) { ev(9, 0xbad); return; }
-    for (u32 i = 0; i < 1024u; ++i) seen[i] = 0;
-    for (u32 i = 0; i < 3876u; ++i) { const u32 ch = (u32)m[4u + 2u * i] | ((u32)m[5u + 2u * i] << 8); if (ch < 8192u) seen[ch >> 3] |= (u8)(1u << (ch & 7u)); }
-    // and 8 tracks' tables of tracks 5 to 8 (its file beside the map: 16 bytes of head, then 3,876 chunk numbers)
-    path_tape(p, g_slot, "_ext.bin");
-    if (file_get(p, m, 32768u) >= 16 + 7752 && m[0] == 'X' && m[1] == 'M')   // the file is 27 KiB with its sections
-        for (u32 i = 0; i < 3876u; ++i) { const u32 ch = (u32)m[16u + 2u * i] | ((u32)m[17u + 2u * i] << 8); if (ch < 8192u) seen[ch >> 3] |= (u8)(1u << (ch & 7u)); }
-    path_tape(p, g_slot, "_map.bin");
-    u32 chunks = 0, zero = 0, sum = 0, last = 0, last_zero = 0;
-    u32* b = (u32*)B_BUF;
-    for (u32 ch = 0; ch < 8192u; ++ch) {
-        if (!(seen[ch >> 3] & (1u << (ch & 7u)))) continue;
-        ++chunks; last = ch; last_zero = 0;
-        for (u32 piece = 0; piece < 32u; ++piece) {
-            lock(); Y_LSEEK(g_fd, (ch << 17) + (piece << 12), 0, 0); const int got = Y_READ(g_fd, b, 4096u); unlock();
-            u32 any = 0;
-            for (u32 i = 0; i < 1024u; ++i) { const u32 w = (int)(4u * i) < got ? b[i] : 0u; any |= w; sum = ((sum << 1) | (sum >> 31)) ^ w; }
-            if (!any) { ++zero; ++last_zero; }
-        }
-    }
-    ev(9, chunks, zero, sum, last, last_zero, (u32)TE_FILE_SIZE(p));
-}
-#endif
 static void said(u32 op, int code, int n) { ev(3, op, (u32)code, (u32)n, g_t_switch, (u32)g_cur, (u32)vt_handle, g_free_kib >> 10, (u32)lib_count()); }
 static void service_step() {
     ++g_passes;
-    if (!g_main_tcb) g_main_tcb = R32(A_TCB);
     if (vt_handle == -2) first_look();
     // the start has got as far as the main loop's rest: its count is taken away
     if (g_armed && g_passes >= 300u) { g_armed = 0; if (TE_FILE_SIZE(P_ARM) >= 0) TE_FILE_REMOVE(P_ARM); }
@@ -679,7 +582,7 @@ static void service_step() {
     // the next one taken and the file stays as short as the tape's audio
     if (g_cur > 0 && TE_TAPE_INDEX() == g_slot) R32(A_CURSOR) = 0;
     // yaffs keeps the last few chunks of a file it writes (4,080 bytes each) in memory until more come or the file is
-    // flushed: seen in a cut test, where 18 KiB of the last write were not on the card seconds later. So once the tape's
+    // flushed: seen when the power was cut after a take, where 18 KiB of the last write were not on the card seconds later. So once the tape's
     // file has not been written for about a second, it is flushed: the end of a take is on the card then.
     {
         static u32 seen, still, dirty;
@@ -687,29 +590,10 @@ static void service_step() {
         if (wn != seen) { seen = wn; still = 0; dirty = 1; }
         else if (dirty && ++still >= 50u) {
             dirty = 0;
-            const u64 t0 = vt_cycles();
             lock(); if (g_fd >= 0) Y_FLUSH(g_fd); unlock();
-            g_t_flush = t256(vt_cycles() - t0); g_flushes = g_flushes + 1;
-#ifdef VT_TAIL
-            ev(10, g_flushes, g_writes);
-#endif
         }
     }
     if ((g_passes & 63u) == 0u) g_free_kib = free_kib();
-#ifdef VT_FULL
-    // A TEST BUILD ONLY: after the eighth write to a tape's file the disk is said to be nearly full (1 MiB free)
-    if (g_writes >= 8u) g_free_kib = 1024u;
-#endif
-    if ((g_passes & 511u) == 0u && (s_rd.n || s_wr.n)) {                    // every ten seconds or so: the file's reads and writes
-        ev(2, s_rd.n, s_rd.sum, s_rd.most, s_wr.n, s_wr.sum, s_wr.most, g_free_kib >> 10, (g_room_refused << 28) | (g_flushes << 20) | (g_t_flush > 0xfffffu ? 0xfffffu : g_t_flush));
-        s_rd.n = 0; s_rd.sum = 0; s_rd.most = 0; s_wr.n = 0; s_wr.sum = 0; s_wr.most = 0;
-    }
-#ifdef VT_FILL
-    fill_step();
-#endif
-#ifdef VT_TAIL
-    tail_step();
-#endif
 }
 extern "C" void vtape_service() OP1F_NAMED("vtape_service");
 extern "C" void vtape_service() {
@@ -782,17 +666,6 @@ static u32 f_half(u32 n) {                                                // n +
     const u32 v = 2u * n + 1u; u32 e = 0; while ((v >> e) > 1u) ++e;
     return ((e + 126u) << 23) | ((v << (23u - e)) & 0x7fffffu);
 }
-// Which tape a row is, for the log: 0..7 a slot of TE's, 8 the unit tape, 8 + n the library's tape n, 99 the free room;
-// 0x80 added when it is the tape loaded now.
-static u32 row_who(i32 num, int mounted) {
-    u32 who;
-    if (num == ROW_INFO) return 99u;
-    if (num >= ROW_BASE) who = (u32)num;
-    else if (g_slot >= 0 && num == g_slot) who = (u32)ROW_BASE + (u32)(g_cur > 0 ? g_cur : 0);
-    else who = (u32)num;
-    if (num < ROW_BASE && num == mounted) who |= 0x80u;
-    return who;
-}
 // The builder's own `select` (1: the highlight goes on the loaded tape), which its frame holds at the builder's SP +
 // 0x38 at our call: vt_list_entry copies it here and jumps on to vt_list_names.
 extern "C" volatile u32 vt_list_sel asm("vt_list_sel");
@@ -813,7 +686,6 @@ extern "C" void vt_list_names(void* view, void* rows_at, void* names_at, int cur
         i32 want = -1;
         if (sel) { if ((u32)cursor < vec_rows(rows)) want = ((i32*)rows->begin)[cursor]; }
         else if ((u32)cursor < g_last_n) want = g_last_rows[cursor];
-#ifndef VT_V1_ROWS
         if (g_cur > 0) {                                                  // the slot's row stands for the unit tape
             int p = -1; u32 before = 0;
             for (u32 i = 0; i < vec_rows(rows); ++i) { const i32 r = ((i32*)rows->begin)[i]; if (r == g_slot) p = (int)i; else if (r < g_slot) ++before; }
@@ -833,12 +705,6 @@ extern "C" void vt_list_names(void* view, void* rows_at, void* names_at, int cur
             done[best] = 1;
             row_add(rows, names, best == g_cur ? g_slot : ROW_BASE + best, g_lib.e[best].label[0] ? g_lib.e[best].label : "tape");
         }
-#else
-        // A TEST BUILD ONLY (VT_V1_ROWS): vtape 1's rows, for the test that fails before the fix: the slot's row is the
-        // tape in it, the library's other tapes (the unit tape among them) follow in the library's order
-        for (int n = 0; n <= LIB_MOST; ++n)
-            if (g_lib.e[n].used && n != g_cur && g_lib.e[n].type == type) row_add(rows, names, ROW_BASE + n, g_lib.e[n].label[0] ? g_lib.e[n].label : "tape");
-#endif
         if (lib_count()) {
             char s[20]; u32 at = put(s, 0, "free ");
             const u32 mib = g_free_kib >> 10, tenths = ((mib > 400000u ? 400000u : mib) * 10u) >> 10;
@@ -852,16 +718,10 @@ extern "C" void vt_list_names(void* view, void* rows_at, void* names_at, int cur
         cursor = to;
         *(volatile u32*)((u8*)list + 0x84) = f_half((u32)to);
     }
-    {   // the rows as handed to the screen, kept for the next build and said on the log
-        const u32 n = vec_rows(rows), mounted = (u32)TE_TAPE_INDEX();
+    {   // the rows as handed to the screen, kept for the next build
+        const u32 n = vec_rows(rows);
         g_last_n = n < (u32)ROWS_KEPT ? n : (u32)ROWS_KEPT;
-        u32 w[7] = { 0, 0, 0, 0, 0, 0, 0 };
-        for (u32 i = 0; i < n; ++i) {
-            const i32 r = ((i32*)rows->begin)[i];
-            if (i < (u32)ROWS_KEPT) g_last_rows[i] = r;
-            if (i < 28u) w[i >> 2] |= row_who(r, (int)mounted) << (8u * (i & 3u));
-        }
-        ev(11, (n < 28u ? n : 28u) | ((u32)(cursor & 0xff) << 8) | (sel << 16), w[0], w[1], w[2], w[3], w[4], w[5], w[6]);
+        for (u32 i = 0; i < g_last_n; ++i) g_last_rows[i] = ((i32*)rows->begin)[i];
     }
     TE_VIEW_NAMES(view, rows_at, names_at, cursor);
 }
@@ -871,7 +731,6 @@ extern "C" void vt_load_c(i32 tape, i32 fresh) {
     if (tape < ROW_BASE) { TE_LOAD_TAPE(tape, fresh); return; }
     if (tape == ROW_INFO) return;
     const int n = tape - ROW_BASE;
-    on_list();
     said(OP_LOAD, do_load(n), n);
 }
 // TE's delete of the highlighted tape, at its first instruction. A row of the library: its files go. The slot's row
@@ -883,7 +742,6 @@ extern "C" void vt_delete_c(void* list) {
     const int ours = row >= ROW_BASE || (g_booted && g_slot >= 0 && row == g_slot && (g_cur > 0 || lib_count() > 0));
     if (!ours || g_inert) { ((Void1Fn)(void*)vt_delete_room)((u32)list); return; }
     int c, n = row - ROW_BASE;
-    on_list();
     if (row == ROW_INFO) c = R_EMPTY;
     else if (row >= ROW_BASE) c = do_delete(n);
     else if (g_cur > 0) { n = g_cur; c = do_load(0); if (c == R_OK) c = do_delete(n); }
@@ -899,7 +757,6 @@ extern "C" int vt_new_slot(void* list) OP1F_NAMED("vt_new_slot");
 extern "C" int vt_new_slot(void* list) {
     const int slot = TE_FREE_SLOT();
     if (slot != -1 || g_inert) return slot;
-    on_list();
     const int c = do_new(*(u32*)((u8*)list + 0x7c));
     said(OP_NEW, c, g_cur);
     if (c == R_OK) { TE_MODE(2u); TE_LIST_BUILD(list, 1); }
@@ -1048,7 +905,7 @@ static void vk_frame(const Op1fFrame* now) {
         map = op1f_node(doc, "vk_map"); l0 = op1f_node(doc, "vk_l0"); l1 = op1f_node(doc, "vk_l1"); hot = op1f_node(doc, "vk_hot");
         if (map) op1f_show(map, 0);
         shown = 0u;
-        op1f_log(3, "op1f/vtape.cpp", 14, "vtape: the keys' map %s on the tape list", (map && l0 && l1 && hot) ? "found" : "NOT found");
+        if (!map || !l0 || !l1 || !hot) op1f_log(3, "op1f/vtape.cpp", 14, "vtape: the keys' map NOT found on the tape list");
     }
     if (!map || !l0 || !l1 || !hot) return;
     u8* list = (u8*)g_list;
@@ -1087,43 +944,16 @@ extern "C" void vtape_frame(const Op1fFrame* now) {
         void* d = op1f_picture(&op1f_card_vtape, "vtape-popup.svg");
         if (d) { void* bar = op1f_node(d, "sn_bar"); if (bar) op1f_show(bar, 0); }
         ui.doc = d;
-        op1f_log(3, "op1f/vtape.cpp", 1, "vtape 3: for the emulator. The popup's picture %s", d ? "made" : "NOT made");
+        if (!d) op1f_log(3, "op1f/vtape.cpp", 1, "vtape: the DISK FULL popup's picture NOT made");
     }
-#ifdef VT_CUT
-    if (g_cut_hit && !ui.said) { ui.said = 1; op1f_log(3, "op1f/vtape.cpp", 9, "vtape: CUT %u reached: the main loop stands", g_cut_hit); }
-#endif
     if (!now->disk && g_ev_out != g_ev_in) {
         const Ev& x = g_ev[g_ev_out % EVS];
         if (x.code == 1) op1f_log(3, "op1f/vtape.cpp", 2, "vtape: start: slot %d, the library's tape %d in it, handle %d, file %d, way back %u (bit 8: switched off; 1 a start before did not end, 2 no audio file), a switch a power cut caught %u (1 done again, 2 failed, 3 unreadable, 4 given up), %u MiB free",
                                   (i32)x.v[0], (i32)x.v[1], (i32)x.v[2], (i32)x.v[3], x.v[4], x.v[5], x.v[6]);
-        else if (x.code == 2) op1f_log(3, "op1f/vtape.cpp", 3, "vtape: the file: %u reads, %u in all, %u the longest; %u writes, %u in all, %u the longest (cycles / 256); %u MiB free; %u writes refused for room; %u flushes since the start, the last %u",
-                                       x.v[0], x.v[1], x.v[2], x.v[3], x.v[4], x.v[5], x.v[6], x.v[7] >> 28, (x.v[7] >> 20) & 0xffu, x.v[7] & 0xfffffu);
         else if (x.code == 3) op1f_log(3, "op1f/vtape.cpp", 4, "vtape: op %u (1 new, 2 load, 3 delete) code %u (0 done, 1 disk mode, 2 no tape, 3 room, 4 list full, 5 disk error, 6 the slot's own tape is kept, 7 nothing there, 8 switched off, 9 bad document, 10 not yet, 11 wrong thread), tape %d, %u cycles / 256; now tape %d in the slot, handle %d, %u MiB free, %u tapes in the library",
                                        x.v[0], x.v[1], (i32)x.v[2], x.v[3], (i32)x.v[4], (i32)x.v[5], x.v[6], x.v[7]);
         else if (x.code == 5) op1f_log(3, "op1f/vtape.cpp", 5, "vtape: the start's count was %u; way back %u (1 a start before did not end, 2 no audio file); switched off %u; tape %d in the slot, file %d",
                                        x.v[0], x.v[1], x.v[2], (i32)x.v[3], (i32)x.v[4]);
-        else if (x.code == 7) op1f_log(3, "op1f/vtape.cpp", 8, "vtape: fill: %u chunks written (0xbad failed, 0xd0e closed), %u, %u, %u", x.v[0], x.v[1], x.v[2], x.v[3]);
-#ifdef VT_TAIL
-        else if (x.code == 9) op1f_log(3, "op1f/vtape.cpp", 11, "vtape: tail: %u chunks named, %u pieces of 4 KiB all zeros, sum %08x, the highest chunk %u with %u zero pieces", x.v[0], x.v[1], x.v[2], x.v[3], x.v[4]);
-        else if (x.code == 10) op1f_log(3, "op1f/vtape.cpp", 12, "vtape: flush %u of the tape's file, after write %u", x.v[0], x.v[1]);
-#endif
-        else if (x.code == 8) op1f_log(3, "op1f/vtape.cpp", 10, "vtape: the tape list's keys come on the task %08x (the main loop's is %08x)", x.v[0], x.v[1]);
-        else if (x.code == 11) {                                          // the list's rows: t1..t8 TE's slots, u the unit tape, L<n> the library's, free; * loaded, > the highlight
-            char s[200]; u32 at = 0; const u32 n = x.v[0] & 0xffu, cur = (x.v[0] >> 8) & 0xffu;
-            for (u32 i = 0; i < n && at < 180u; ++i) {
-                const u32 who = (x.v[1u + (i >> 2)] >> (8u * (i & 3u))) & 0xffu, id = who & 0x7fu;
-                if (i == cur) s[at++] = '>';
-                if (who & 0x80u) s[at++] = '*';
-                if (id == 99u) at = put(s, at, "free");
-                else if (id == (u32)ROW_BASE) at = put(s, at, "u");
-                else if (id > (u32)ROW_BASE) { s[at++] = 'L'; at = put_n(s, at, id - (u32)ROW_BASE); }
-                else { s[at++] = 't'; at = put_n(s, at, id + 1u); }
-                s[at++] = ' ';
-            }
-            s[at ? at - 1u : 0u] = 0;
-            op1f_log(3, "op1f/vtape.cpp", 13, "vtape: rows %s (select %u)", s, (x.v[0] >> 16) & 1u);
-        }
-        else op1f_log(3, "op1f/vtape.cpp", 6, "vtape: note %u: %u", x.code, x.v[0]);
         g_ev_out = g_ev_out + 1;
     }
     // DISK FULL in TE's popup box when a write to a tape's file was refused for room, or a new tape was
