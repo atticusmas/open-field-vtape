@@ -9,7 +9,7 @@
 .global op1f_art_vtape
 .type op1f_art_vtape, STT_OBJECT
 op1f_art_vtape:
-    .long 0x31545241, 2, 14293, 4
+    .long 0x31545241, 2, 14293, 8
     .ascii "vtape"
     .fill 11, 1, 0
 .global op1f_art_vtape_path

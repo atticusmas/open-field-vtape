@@ -4,7 +4,24 @@ Everything below ran in an emulator of the OP-1 Field, [op1emu](https://github.c
 
 A test in an emulator is not a test on a unit. What ran on a unit is in the README, under "What was tested".
 
-## vtape 4 (this repository's `vtape.pack`, SHA-256 `3a1e3276…`)
+## vtape 8 (this repository's `vtape.pack`, SHA-256 `b6a04a97…`)
+
+With the author's 34 packs (`8 tracks` 14 among them) on base 53. The tests that read the list's rows ran on a build of the same source with log lines for the rows added back, kept outside this repository; the soak ran on `vtape.pack` itself.
+
+The rules vtape is held to come from stock runs of the same gestures without vtape: TE's CLONE copies into its first free slot, names the copy (`abc` → `abc2`, `x9` → `x10`, raised while the name is taken), loads it and shows the tape screen; with all eight used it does nothing. TE's DELETE loads the row above, else the last tape from the bottom up. TE's NEW fills the first free slot. vtape applies each over 24 rows.
+
+| Test | What it does | Result |
+| --- | --- | --- |
+| Copies keep their settings (7 kinds) | Three originals at 100 BPM with a metronome and a mixer of their own, every other tape at 125 BPM; a 125 BPM tape loaded before each CLONE. Copies from TE's slot, the slot's own tape, a library row and the library tape in the slot; into the library, the slot's own row, TE's slots | PASS 7 of 7: each copy's document is the original's, key for key, apart from the place it was stopped and `8 tracks`' tape id. vtape 7, like TE's own copy, FAILS all 7 (125 BPM, default mixer) |
+| Every kind of copy (9 cases) | TE's eight used; holes in the library; all 24 used (LIBRARY FULL); a copy larger than the room kept free (NO ROOM); the library begun by a copy; the slot's own row; copies into TE's slots; 3,785 chunks with `8 tracks`' tracks 5 to 8; four clips on tracks 5 to 8. Each case is a run, then a start on the same disk | PASS 9 of 9: every chunk byte for byte the original's; the list's rows and the tape loaded after each step as TE's rules over 24 rows want; no marker or spare file left |
+| Power cuts in a copy (9 cases) | A build stopped at each of five steps of a copy (the marker written; half the chunks; the files written; named; the marker gone), into a library row, the slot's own row and TE's slot; then a start | PASS 9 of 9: no copy, or a whole one. A control build whose start skips the clean-up FAILS, as it should |
+| The rows (vtape 6 and 7) | Two matrices: delete the slot's own tape, NEW, LOAD, delete a library tape in the slot, TE's NEW, delete the first row, the free-room row; 15 NEWs to a full library, a delete, NEW | PASS: 12 and 39 builds of the list, none out of TE's order; the tape loaded after each step as TE's rule wants |
+| Deletes (vtape 6 and 7) | Eight cases: the slot's own tape aside or loaded, library rows, the first row, the free-room row; then a start | PASS 8 of 8; power cuts at six steps of a delete PASS 6 of 6 |
+| Active soak, 31.3 minutes | On the emulator's model of the card (TE's own file system, `--msi yaffs`) at the unit's timing (`--timing unit`). 16 minutes of takes (some on tracks 5 to 8), NEW, LOAD, DELETE and CLONE, ended by a power cut in the middle of a copy; a start, then 14 minutes of naming, ended by a power cut; then a start | ALL HELD: no fault, no assert. The start after the first cut found the unfinished copy and took it away |
+
+The shots of copies (`shots/vtape-copies.png`, `shots/vtape-library-full.png`) were taken with vtape 7, the free-room row's (`shots/vtape-free-row.png`) with vtape 6. vtape 8 draws these screens the same: it changes only what a copy's document holds.
+
+## vtape 4 (SHA-256 `3a1e3276…`, in this repository's history)
 
 With the author's 30 packs (`8 tracks` 14 among them), each test once on base 50 and once on base 51 (open-field's `builder/base.pack` at `7462c91`). Every start ran all 30 packs and left none out.
 

@@ -92,6 +92,21 @@ vt_try_lock:
     RTS;
 .size vt_try_lock, .-vt_try_lock
 
+/* The same for the library's own lock (vtape 6): the start's first step may come from the main loop or from TE's tape
+ * list on the key thread, whichever is first. */
+.global vt_try_op
+.type vt_try_op, STT_FUNC
+vt_try_op:
+    P1.H = vt_op_busy;
+    P1.L = vt_op_busy;
+    CLI R1;
+    R0 = [P1];
+    R2 = 1;
+    [P1] = R2;
+    STI R1;
+    RTS;
+.size vt_try_op, .-vt_try_op
+
 .section .bss
 .balign 4
 .global vt_read_room
@@ -119,3 +134,8 @@ vt_delete_room:
 vt_io_busy:
     .space 4
 .size vt_io_busy, .-vt_io_busy
+.global vt_op_busy
+.type vt_op_busy, STT_OBJECT
+vt_op_busy:
+    .space 4
+.size vt_op_busy, .-vt_op_busy

@@ -21,8 +21,8 @@ It builds into `out/` (the folder must be new or empty; name another with `--out
 
 ```
 note: the card in vtape/ was used as it is (no --display)
-the same  vtape.pack    44049 bytes  3a1e32763b572ccf0ec9113155da1550dd2d029d62cb8e9f13622454c8f4d229
-room: 29660 bytes of pack room (body 19456 + lists 10204)
+the same  vtape.pack    59681 bytes  b6a04a97cea879ce7b36195a0cc10a7b5b25c8a472974ba4292ba1e3a2e8f070
+room: 45292 bytes of pack room (body 29688 + lists 15604)
 ```
 
 `the same` means the file came out byte for byte as `built.json` keeps it, and as `vtape.pack` at the top of this repository is. It answers 0 then, 1 when the file differs, and 2 when it could not build. The full log of each step is `out/build.log`.
@@ -45,13 +45,13 @@ What it does:
 
 | File | What |
 | --- | --- |
-| `vtape/vtape.cpp` | The pack: the library, the switch, the rows of TE's list, the names, the keybed's typing, the start's guard |
+| `vtape/vtape.cpp` | The pack: the library, the switch, the rows of TE's list, the copy, the names, the keybed's typing, the start's guard |
 | `vtape/vtape_hooks.s` | The small pieces of assembly at the places that need them |
 | `vtape/shelf_core.h` | Freestanding helpers: the tape's map, its label in TE's index, the sums |
 | `vtape/profile.json` | The thirteen places, each with its checksum for OS 1.7.3+0 and what ours does there |
 | `vtape/recipe.json` | The pack's recipe: its card (level 6), its folder, its working memory, its option, its pictures |
 | `vtape/tapebrowser.svg.make` | The keys' map: instructions the unit follows to make its own `tapebrowser.svg` again, with our group added |
-| `vtape/vtape-popup.svg.make` | The `DISK FULL` popup, made the same way from the unit's own popups |
+| `vtape/vtape-popup.svg.make` | TE's popup box (DISK FULL, and NOT COPIED, NOT DELETED, NOT LOADED or NO NEW TAPE with the reason), made the same way from the unit's own popups |
 | `vtape/vtape_table.s`, `vtape_pictures.s`, `vtape_card.s` | Made by open-field's tools from the profile and the recipe. Never edit them by hand |
 | `tools/vtape_face.py` | Makes `tapebrowser.svg.make` from a copy of your unit's pictures. Uses `te_compose.py` and `tefont.py` beside it |
 
