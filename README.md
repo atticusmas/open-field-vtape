@@ -1,5 +1,7 @@
 # vtape
 
+[![Ko-fi: tips welcome](https://img.shields.io/badge/Ko--fi-tips%20welcome-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/antinomicus)
+
 More tapes on the OP-1 Field, in TE's own tape list. With vtape, the list behaves as if TE had made it with 24 slots: TE's eight, then 16 more. Every tape has a row of its own that never moves. NEW, LOAD, NAME, DELETE and CLONE work on every row. And while you name a tape, the keybed types the letters.
 
 vtape is a pack for [open-field](https://github.com/LaP0573/open-field), on an OP-1 Field running **OS 1.7.3** (the original release, `1.7.3+0`).
